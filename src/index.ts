@@ -1,11 +1,14 @@
 //importando o servidor
+import "dotenv/config";
+import dotenv from "dotenv";
+import path from "path";
+
+dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import oracledb from 'oracledb';
 import { initPool, getConn, closePool } from "./db";
-import "dotenv/config.js";
 import session from "express-session";
-import path from "node:path";
 import { autenticar, exigirLogin } from "./autenticacao";
 
 //criando servidor
