@@ -52,10 +52,9 @@ form.addEventListener("submit", async (evento) => {
             return;
         }
 
-        localStorage.setItem("token", dados.token);
         localStorage.setItem(
             "usuarioLogado",
-            JSON.stringify(dados.usuario)
+            JSON.stringify(dados)
         );
 
         window.location.href = "../projetos/projetos.html";

@@ -10,6 +10,7 @@ CREATE TABLE USUARIO (
     nome VARCHAR2(255) NOT NULL,
     email VARCHAR2(255) NOT NULL UNIQUE,
     senha VARCHAR2(255) NOT NULL,
+    senha_hash VARCHAR2(255),
 
     cargo VARCHAR2(30) DEFAULT 'Membro da Equipe' NOT NULL
         CHECK (cargo IN (

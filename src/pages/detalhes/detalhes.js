@@ -7,6 +7,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const parametros = new URLSearchParams(window.location.search);
     const id = parametros.get("id");
 
+    // Faz o botão  levar o id da demanda para edição
+const botaoEditar = [...document.querySelectorAll("a, button")]
+    .find(el => el.textContent.trim() === "Editar Demanda");
+const linkEditar = botaoEditar?.closest("a") ?? (botaoEditar?.tagName === "A" ? botaoEditar : null);
+
+if (linkEditar && id) {
+    linkEditar.href = linkEditar.getAttribute("href").split("?")[0] + "?id=" + id;
+}
+
     // Recupera o projeto selecionado anteriormente
     const projetoId = localStorage.getItem("projetoSelecionado");
 
@@ -47,6 +56,26 @@ document.addEventListener("DOMContentLoaded", () => {
         tipo.textContent = demanda.categoria_nome;
         prioridade.textContent = demanda.prioridade;
         status.textContent = demanda.status;
+
+        // Aplica a cor correspondente à prioridade
+        const badgePrioridade = prioridade.parentElement;
+
+        badgePrioridade.classList.remove(
+            "alta",
+            "critica",
+            "media",
+            "baixa"
+        );
+
+        const prioridadeNormalizada = String(demanda.prioridade)
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim()
+            .toLowerCase();
+
+        if (["alta", "critica", "media", "baixa"].includes(prioridadeNormalizada)) {
+            badgePrioridade.classList.add(prioridadeNormalizada);
+        }
 
         descricao.textContent = demanda.descricao;
 
@@ -181,10 +210,86 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const campo = document.querySelector("#comentario_id");
+    
+    // Aumenta a altura da caixa conforme o usuário digita.
+    function ajustarAlturaCampo() {
+        campo.style.height = "auto";
+        campo.style.height = campo.scrollHeight + "px";
+    }
+
+    campo.addEventListener("input", ajustarAlturaCampo);
     const botao = document.querySelector(".btn-comentar");
     const areaComentarios = document.querySelector(
         ".container-comentarios"
     );
+
+    // Busca e exibe todos os comentários já cadastrados.
+    async function carregarComentarios() {
+
+        const token = localStorage.getItem("token");
+
+        try {
+            const resposta = await fetch(
+                `http://localhost:3000/demandas/${id}/comentarios`,
+                {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível carregar os comentários.");
+            }
+
+            const comentarios = await resposta.json();
+
+            // Remove os comentários que já estão na tela.
+            areaComentarios.querySelectorAll(".comentario").forEach(
+                comentario => comentario.remove()
+            );
+
+            areaComentarios.querySelector(".sem-comentarios")?.remove();
+
+            if (comentarios.length === 0) {
+                const mensagem = document.createElement("p");
+                mensagem.className = "sem-comentarios";
+                mensagem.textContent = "Nenhum comentário registrado.";
+                areaComentarios.insertBefore(mensagem, campo);
+                return;
+            }
+
+            // Exibe todos os comentários retornados pelo banco.
+            comentarios.forEach(comentario => {
+
+                const bloco = document.createElement("section");
+                bloco.className = "comentario";
+
+                const tituloComentario = document.createElement("h2");
+                tituloComentario.textContent =
+                    `${comentario.usuario_nome} - ${comentario.data_comentario}`;
+
+                const texto = document.createElement("p");
+                texto.textContent = comentario.conteudo;
+
+                bloco.append(tituloComentario, texto);
+
+                areaComentarios.insertBefore(bloco, campo);
+            });
+
+        } catch (erro) {
+            console.error("Erro ao carregar comentários:", erro);
+
+            const mensagem = document.createElement("p");
+            mensagem.className = "sem-comentarios";
+            mensagem.textContent = "Não foi possível carregar os comentários.";
+
+            areaComentarios.insertBefore(mensagem, campo);
+        }
+    }
+
+    carregarComentarios();
+
 
     const erro = document.createElement("p");
     erro.id = "erro-comentario";

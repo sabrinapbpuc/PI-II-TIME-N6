@@ -25,7 +25,7 @@ const {
  * 
  * Essa string é usada pelo driver para estabelecer a conexão.
  */
-const connectString = `${ORACLE_HOST}:${ORACLE_PORT}/${ORACLE_SERVICE}`;
+const connectString = `(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${ORACLE_HOST})(PORT=${ORACLE_PORT}))(CONNECT_DATA=(SID=${ORACLE_SERVICE})))`;
 
 /**
  * FORMATO DE SAÍDA DOS SELECTs
