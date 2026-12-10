@@ -412,3 +412,5 @@ INSERT INTO HISTORICO (
 ) VALUES (
     6, 'status', 'Aberta', 'Em Andamento', 3, 7
 );
+
+COMMIT;
