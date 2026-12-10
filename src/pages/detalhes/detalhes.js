@@ -8,7 +8,7 @@
 
 
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     // ==========================================
     // 1. BUSCAR A DEMANDA DO PROJETO SELECIONADO
@@ -17,14 +17,47 @@ document.addEventListener("DOMContentLoaded", () => {
     const parametros = new URLSearchParams(window.location.search);
     const id = parametros.get("id");
 
-    // Faz o botão  levar o id da demanda para edição
-const botaoEditar = [...document.querySelectorAll("a, button")]
-    .find(el => el.textContent.trim() === "Editar Demanda");
-const linkEditar = botaoEditar?.closest("a") ?? (botaoEditar?.tagName === "A" ? botaoEditar : null);
+    // Esconde o botão de editar para Membro da Equipe.
+    async function aplicarPermissoesDetalhes() {
+        const linkEditarDemanda = document.querySelector("#linkEditarDemanda");
+        if (!linkEditarDemanda) return;
 
-if (linkEditar && id) {
-    linkEditar.href = linkEditar.getAttribute("href").split("?")[0] + "?id=" + id;
-}
+        let cargo = "";
+
+        try {
+            const respSessao = await fetch("http://localhost:3000/sessao", {
+                credentials: "include"
+            });
+
+            if (respSessao.ok) {
+                const usuarioSessao = await respSessao.json();
+                cargo = usuarioSessao?.cargo || "";
+            }
+        } catch {
+            const salvo = JSON.parse(localStorage.getItem("usuarioLogado") || "null");
+            cargo = salvo?.cargo || "";
+        }
+
+        if (cargo === "Membro da Equipe") {
+            linkEditarDemanda.style.display = "none";
+        } else if (cargo) {
+            linkEditarDemanda.style.display = "inline-block"; // faz aparecer para Admin e Líder
+        }
+    }
+
+    await aplicarPermissoesDetalhes();
+
+    // Faz o botão  levar o id da demanda para edição
+    const botaoEditar = [...document.querySelectorAll("a, button")]
+        .find(el => el.textContent.trim() === "Editar Demanda");
+    const linkEditar = botaoEditar?.closest("a") ?? (botaoEditar?.tagName === "A" ? botaoEditar : null);
+
+
+
+
+    if (linkEditar && id) {
+        linkEditar.href = linkEditar.getAttribute("href").split("?")[0] + "?id=" + id;
+    }
 
     // Recupera o projeto selecionado anteriormente
     const projetoId = localStorage.getItem("projetoSelecionado");
@@ -220,7 +253,7 @@ if (linkEditar && id) {
     // ==========================================
 
     const campo = document.querySelector("#comentario_id");
-    
+
     // Aumenta a altura da caixa conforme o usuário digita.
     function ajustarAlturaCampo() {
         campo.style.height = "auto";

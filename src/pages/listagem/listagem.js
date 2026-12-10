@@ -23,6 +23,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    // Esconde o botão "+ Nova Demanda" para Membro da Equipe.
+    async function aplicarPermissoesListagem() {
+        const linkNovaDemanda = document.querySelector("#linkNovaDemanda");
+        if (!linkNovaDemanda) return;
+
+        let cargo = "";
+
+        try {
+            const respSessao = await fetch("http://localhost:3000/sessao", {
+                credentials: "include"
+            });
+
+            if (respSessao.ok) {
+                const usuarioSessao = await respSessao.json();
+                cargo = usuarioSessao?.cargo || "";
+            }
+        } catch {
+            // Se falhar ao consultar /sessao, tenta ler do localStorage como fallback.
+            const salvo = JSON.parse(localStorage.getItem("usuarioLogado") || "null");
+            cargo = salvo?.cargo || "";
+        }
+
+        if (cargo === "Membro da Equipe") {
+            linkNovaDemanda.style.display = "none";
+        } else if (cargo) {
+            linkNovaDemanda.style.display = "inline-block"; // faz aparecer para Admin e Líder
+        }
+    }
+    await aplicarPermissoesListagem();
     // Armazena as demandas recebidas do servidor.
     let demandas = [];
 
@@ -164,7 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 (responsavel.value === "sem_responsavel"
                     ? !linha.dataset.responsavel
                     : normalizar(linha.dataset.responsavel) ===
-                      normalizar(responsavel.value));
+                    normalizar(responsavel.value));
 
             const mostrar =
                 correspondeBusca &&
@@ -187,7 +216,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Busca somente as demandas do projeto selecionado.
     try {
-       const resposta = await fetch(`http://localhost:3000/demandas?projetoId=${encodeURIComponent(projetoId)}`, { credentials: "include" });
+        const resposta = await fetch(`http://localhost:3000/demandas?projetoId=${encodeURIComponent(projetoId)}`, { credentials: "include" });
 
         if (!resposta.ok) {
             throw new Error("Não foi possível carregar as demandas.");

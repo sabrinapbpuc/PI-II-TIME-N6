@@ -12,6 +12,11 @@
 * {
     box-sizing: border-box;
 }
+/* Esconde os botoes inicialmente até validar se o usuário pode criar/editar */
+#linkNovaDemanda,
+#linkEditarDemanda {
+    display: none;
+}
 
 body {
     font-family: 'Roboto', sans-serif;
