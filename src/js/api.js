@@ -1,6 +1,6 @@
 /*
  * Arquivo: api.js
- * Autor: Seu Nome
+ * Autor: Gabriela , Higor, Natã, Sabrina 
  * Descrição: Centraliza as requisições HTTP do frontend para a API de demandas e dashboard,
  *            enviando credenciais de sessão e tratando respostas e erros.
  */

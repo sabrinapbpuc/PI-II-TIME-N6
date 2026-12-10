@@ -1,3 +1,8 @@
+/*
+ Arquivo: database.sql
+ Autor:   Natã Ribeiro Carvalho
+ Descrição: .
+ */
 
 -- =========================================
 -- 1. USUARIO

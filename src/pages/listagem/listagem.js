@@ -1,7 +1,7 @@
 
 /*
  * Arquivo: listagem.js
- * Autor: Gabriela Natsumi
+ * Autor: Natã Ribeiro Carvalho
  * Descrição: Javascript do Listagem de demandas
  */
 
