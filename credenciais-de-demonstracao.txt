@@ -1,0 +1,5 @@
+Usuário	        E-mail	                    Senha antes do hash
+Ana Silva	    ana@demonstracao.com	    Admin@123
+Carlos Mendes	carlos@demonstracao.com     Lider@123
+Mariana Costa	mariana@demonstracao.com	Membro@123
+Pedro Oliveira	pedro@demonstracao.com      Membro@123
