@@ -1,3 +1,13 @@
+
+/*
+ * Arquivo: detalhes.js
+ * Autor: Natã Ribeiro Carvalho
+ * Descrição: Javascript do detalhes de demandas
+ */
+
+
+
+
 document.addEventListener("DOMContentLoaded", () => {
 
     // ==========================================

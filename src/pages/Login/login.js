@@ -1,8 +1,13 @@
-const form = document.getElementById("form-login");
+/*
+ Arquivo: login.js
+ Autor:  Higor Tricarico Fachini
+ Descrição: O javascript da tela de login
+ */
 
+
+const form = document.getElementById("form-login");
 const inputEmail = document.getElementById("email");
 const inputSenha = document.getElementById("senha");
-
 const erroEmail = document.getElementById("erro-email");
 const erroSenha = document.getElementById("erro-senha");
 
@@ -35,7 +40,7 @@ form.addEventListener("submit", async (evento) => {
         mostrarErro(inputSenha, erroSenha, "Informe a senha.");
         return;
     }
-
+//envia uma requisição e dados e espera o servidor responder //
     try {
         const resposta = await fetch("http://localhost:3000/login", {
             method: "POST",

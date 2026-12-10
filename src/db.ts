@@ -1,6 +1,6 @@
 /*
  Arquivo: db.ts
- Autor:   Natã
+ Autor:   Natã Ribeiro Carvalho
  Descrição: .
  */
 

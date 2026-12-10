@@ -1,3 +1,10 @@
+
+/*
+ * Arquivo: edicao.js
+ * Autor: Gabriela Natsumi
+ * Descrição: Javascript do Cadastro de demandas
+ */
+
 function obterDataHojeISO() {
     const hoje = new Date();
     const ano = hoje.getFullYear();
