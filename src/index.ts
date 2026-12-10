@@ -258,6 +258,7 @@ app.get("/demandas", async (req: Request, res: Response) => {
     } finally {
         if (conn) await conn.close();
     }
+    
 });
 
 // Busca os totais, demandas críticas e prazos próximos do dashboard de acordo com o cargo de quem está logado.
