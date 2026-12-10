@@ -1,3 +1,8 @@
+/*
+ Arquivo: autenticacao.ts
+ Autor:  Natã
+ Descrição: .
+ */
 import { Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { getConn } from "./db";
@@ -51,7 +56,7 @@ export async function autenticar(req: Request, res: Response, next: NextFunction
         conn = await getConn();
         const resultado = await conn.execute<UsuarioBanco>(
             `SELECT id_usuario AS "id_usuario", nome AS "nome", email AS "email",
-                    senha AS "senhaHash", cargo AS "cargo"
+                    senha_hash AS "senhaHash", cargo AS "cargo"
              FROM USUARIO WHERE LOWER(email) = :email`,
             { email: email.trim().toLowerCase() }
         );

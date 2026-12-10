@@ -1,3 +1,9 @@
+/*
+ Arquivo: db.ts
+ Autor:   Natã
+ Descrição: .
+ */
+
 import oracledb from "oracledb";
 import "dotenv/config";
 

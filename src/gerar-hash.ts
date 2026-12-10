@@ -1,3 +1,9 @@
+/*
+ Arquivo: gerar-hash.ts
+ Autor:  Higor 
+ Descrição: .
+ */
+
 import bcrypt from "bcryptjs";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";

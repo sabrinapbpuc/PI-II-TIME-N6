@@ -1,3 +1,10 @@
+/*
+ Arquivo: index.ts
+ Autor:     Gabriela      ,      Higor     ,    Natã      ,   Sabrina 
+ Descrição: Configura o servidor Express, sessão, rotas estáticas do frontend e endpoints
+ de autenticação, demandas, dashboard, comentários, histórico e controle de permissões.
+ */
+
 //importando o servidor
 import "dotenv/config";
 import dotenv from "dotenv";
