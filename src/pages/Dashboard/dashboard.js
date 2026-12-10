@@ -92,3 +92,21 @@ async function carregarDashboard() {
 
 //Executa ao carregar a página
 window.addEventListener("DOMContentLoaded", carregarDashboard);
+
+//lógica para abrir o menu e funcionamento dos botões
+window.addEventListener("DOMContentLoaded", () => {
+    carregarDashboard();
+
+    const menuBtn = document.querySelector(".menu-hamburguer");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("menu-overlay");
+
+    function toggleMenu() {
+        menuBtn?.classList.toggle("active");
+        sidebar?.classList.toggle("open");
+        overlay?.classList.toggle("active");
+    }
+
+    menuBtn?.addEventListener("click", toggleMenu);
+    overlay?.addEventListener("click", toggleMenu);
+});
