@@ -185,10 +185,10 @@ CREATE TABLE HISTORICO (
 -- INSERT DE USUÁRIO
 -- =========================================
 INSERT INTO USUARIO (id_usuario, nome, email, senha, cargo) 
-VALUES (1, 'Ana Silva', 'ana.silva@email.com', 'senha123', 'Administrador');
+VALUES (1, 'Ana Silva', 'ana.silva@email.com', 'coloque o hash aqui', 'Administrador');
 
 INSERT INTO USUARIO (id_usuario, nome, email, senha, cargo) 
-VALUES (2, 'João Santos', 'joao@email.com', 'senha123', 'Membro da Equipe');
+VALUES (2, 'João Santos', 'joao@email.com', 'coloque o hash aqui', 'Membro da Equipe');
 
 -- =========================================
 -- INSERT DE PROJETO
