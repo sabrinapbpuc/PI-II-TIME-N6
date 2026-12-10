@@ -1,6 +1,6 @@
 /*
  Arquivo: gerar-hash.ts
- Autor:  Higor 
+ Autor:  Higor Tricarico Fachini
  Descrição: .
  */
 

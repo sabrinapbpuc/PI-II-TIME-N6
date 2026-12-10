@@ -1,3 +1,11 @@
+
+/*
+ * Arquivo: listagem.js
+ * Autor: Gabriela Natsumi
+ * Descrição: Javascript do Listagem de demandas
+ */
+
+
 document.addEventListener("DOMContentLoaded", async () => {
     const busca = document.querySelector("#busca_id");
     const status = document.querySelector("#status_id");

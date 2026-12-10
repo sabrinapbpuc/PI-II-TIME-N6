@@ -1,6 +1,6 @@
 /*
  Arquivo: projetos.js
- Autor: Natã  
+ Autor: Natã Ribeiro Carvalho 
  Descrição: .
  */
 const listaProjetos = document.querySelector("#lista-projetos");
