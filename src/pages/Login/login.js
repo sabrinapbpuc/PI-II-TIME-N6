@@ -57,7 +57,7 @@ form.addEventListener("submit", async (evento) => {
             JSON.stringify(dados)
         );
 
-        window.location.href = "../projetos/projetos.html";
+        window.location.href = "../Dashboard/index.html";
 
     } catch (erro) {
         console.error("Erro no login:", erro);
