@@ -1,92 +1,92 @@
+/*
+ * Arquivo: api.js
+ * Autor: Seu Nome
+ * Descrição: Centraliza as requisições HTTP do frontend para a API de demandas e dashboard,
+ *            enviando credenciais de sessão e tratando respostas e erros.
+ */
+
 const API_BASE_URL = "http://localhost:3000";
 
-// Recupera o token do usuário autenticado.
+// Monta os cabeçalhos padrão das requisições (e inclui token Bearer se existir).
 function obterCabecalhos() {
-
     const token = localStorage.getItem("token");
-
-    return {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+    const cabecalhos = {
+        "Content-Type": "application/json"
     };
+
+    if (token) {
+        cabecalhos["Authorization"] = `Bearer ${token}`;
+    }
+
+    return cabecalhos;
 }
 
-// Lista as demandas.
+// Padroniza o envio das requisições incluindo o cookie de sessão.
+async function requisicaoApi(caminho, opcoes = {}) {
+    const resposta = await fetch(`${API_BASE_URL}${caminho}`, {
+        ...opcoes,
+        credentials: "include",
+        headers: {
+            ...obterCabecalhos(),
+            ...(opcoes.headers || {})
+        }
+    });
+
+    return await tratarRespostaApi(resposta);
+}
+
+// Lista as demandas disponíveis para o perfil do usuário autenticado.
 async function listarDemandasApi() {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas`, {
-        headers: obterCabecalhos()
-    });
-
-    return await tratarRespostaApi(resposta);
+    return await requisicaoApi("/demandas");
 }
 
-// Busca uma demanda por ID.
+// Busca os detalhes de uma demanda específica por ID.
 async function buscarDemandaApi(id) {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}`, {
-        headers: obterCabecalhos()
-    });
-
-    return await tratarRespostaApi(resposta);
+    return await requisicaoApi(`/demandas/${id}`);
 }
 
-// Busca os dados do Dashboard.
+// Busca os indicadores consolidados do Dashboard conforme o perfil do usuário.
 async function buscarDashboardApi() {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas/dashboard`, {
-        headers: obterCabecalhos()
-    });
-
-    return await tratarRespostaApi(resposta);
+    return await requisicaoApi("/demandas/dashboard");
 }
 
 // Cadastra uma nova demanda.
 async function cadastrarDemandaApi(demanda) {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas`, {
+    return await requisicaoApi("/demandas", {
         method: "POST",
-        headers: obterCabecalhos(),
         body: JSON.stringify(demanda)
     });
-
-    return await tratarRespostaApi(resposta);
 }
 
-// Atualiza uma demanda.
+// Atualiza os dados de uma demanda existente.
 async function atualizarDemandaApi(id, demanda) {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}`, {
+    return await requisicaoApi(`/demandas/${id}`, {
         method: "PUT",
-        headers: obterCabecalhos(),
         body: JSON.stringify(demanda)
     });
-
-    return await tratarRespostaApi(resposta);
 }
 
-// Cancela uma demanda.
+// Cancela uma demanda (exclusão lógica/cancelamento conforme regra do sistema).
 async function cancelarDemandaApi(id) {
-
-    const resposta = await fetch(`${API_BASE_URL}/demandas/${id}`, {
-        method: "DELETE",
-        headers: obterCabecalhos()
+    return await requisicaoApi(`/demandas/${id}`, {
+        method: "DELETE"
     });
-
-    return await tratarRespostaApi(resposta);
 }
 
-// Trata erros da API.
+// Lê o JSON da resposta e trata falhas HTTP (incluindo sessão expirada/não autenticada).
 async function tratarRespostaApi(resposta) {
+    let dados = {};
 
-    const dados = await resposta.json();
+    try {
+        dados = await resposta.json();
+    } catch {
+        dados = {};
+    }
 
     if (!resposta.ok) {
-
         if (resposta.status === 401) {
             localStorage.removeItem("token");
             localStorage.removeItem("usuarioLogado");
-
             window.location.href = "../Login/index.html";
         }
 

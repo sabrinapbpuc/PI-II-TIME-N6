@@ -51,7 +51,7 @@ export async function autenticar(req: Request, res: Response, next: NextFunction
         conn = await getConn();
         const resultado = await conn.execute<UsuarioBanco>(
             `SELECT id_usuario AS "id_usuario", nome AS "nome", email AS "email",
-                    senha_hash AS "senhaHash", cargo AS "cargo"
+                    senha AS "senhaHash", cargo AS "cargo"
              FROM USUARIO WHERE LOWER(email) = :email`,
             { email: email.trim().toLowerCase() }
         );

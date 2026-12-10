@@ -1,3 +1,9 @@
+<!--
+  Arquivo: index.html
+  Autor: Sabrina Porfilia Barbosa
+  Descrição: Estrutura da tela de dashboard com indicadores, gráficos de prioridade/tipos, críticas e prazos.
+-->
+  
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -46,7 +52,6 @@
     </nav>
 
     <div class="cards">
-
         <div class="card-info">
             <h3>TOTAL DE DEMANDAS</h3>
             <h4 id="totalDemandas">0</h4>
@@ -78,9 +83,7 @@
         </div>
     </div>
 
-
     <div class="cards-prioridades-tipos">
-
         <div class="card-prioridades">
             <h2>PRIORIDADE</h2>
             <hr class="linha-card">
@@ -94,7 +97,6 @@
                 <div class="grid-line line-40"></div><span class="grid-label label-40">40</span>
                 <div class="grid-line line-50"></div><span class="grid-label label-50">50</span>
 
-                <!-- BARRA BAIXA -->
                 <div class="bar-row">
                     <span class="label-priority baixa">Baixa</span>
                     <div class="bar-bg">
@@ -102,33 +104,29 @@
                     </div>
                 </div>
 
-                <!-- BARRA ALTA -->
                 <div class="bar-row">
                     <span class="label-priority alta">Alta</span>
                     <div class="bar-bg">
-                        <div class="bar-fill alta" style="width: 86%;"></div>
+                        <div class="bar-fill alta"></div>
                     </div>
                 </div>
 
-                <!-- BARRA MÉDIA-->
                 <div class="bar-row">
                     <span class="label-priority media">Média</span>
                     <div class="bar-bg">
-                        <div class="bar-fill media" style="width: 62%;"></div>
+                        <div class="bar-fill media"></div>
                     </div>
                 </div>
 
-                <!--BARRA CRÍTICA -->
                 <div class="bar-row">
                     <span class="label-priority critica">Crítica</span>
                     <div class="bar-bg">
-                        <div class="bar-fill critica" style="width: 10%;"></div>
+                        <div class="bar-fill critica"></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!--CARD DE TIPOS-->
         <div class="card-tipos">
             <h2>TIPOS</h2>
             <hr class="linha-card">
@@ -154,56 +152,26 @@
         </div>
     </div>
 
-    <!-- SEGUNDA DIV CARDS DE CRITICAS E PRAZOS -->
     <div class="cards-criticas-prazos">
-
-        <!-- CARD CRÍTICAS EM ABERTO  -->
         <div class="card-criticas">
             <h2>CRÍTICAS EM ABERTO</h2>
             <hr class="linha-card">
-
-            <div class="criticas-list" id="listaCriticas">
-                <!-- Lista das demandas criticas-->
-                <a href="#" class="critica-item">Criar campo e-mail</a>
-                <a href="#" class="critica-item">Criar campo senha</a>
-                <a href="#" class="critica-item">Criar botão menu</a>
-                <a href="#" class="critica-item">Criar botão Login</a>
-            </div>
+            <div class="criticas-list" id="listaCriticas"></div>
         </div>
 
-        <!-- Card de prazos proximos a finalização-->
         <div class="card-prazos">
             <h2>PRÓXIMAS AO PRAZO DE FINALIZAÇÃO</h2>
             <hr class="linha-card">
 
-            <!-- Cabeçalho da tabela de prazos -->
             <div class="prazos-header">
                 <span>TÍTULO</span>
                 <span>PRAZO</span>
             </div>
 
-            <div class="prazos-list" id="listaPrazos">
-                <!-- Nome de uma demanda e seu prazo-->
-                <div class="prazo-item">
-                    <span class="prazo-titulo">CRIAR CAMPO SENHA</span>
-                    <span class="prazo-badge">12/09</span>
-                </div>
-
-                <div class="prazo-item">
-                    <span class="prazo-titulo">CRIAR CAMPO TEXTO</span>
-                    <span class="prazo-badge">13/09</span>
-                </div>
-            </div>
+            <div class="prazos-list" id="listaPrazos"></div>
         </div>
-
-
     </div>
-    </div>
-
-
 
 </body>
-
-
 
 </html>

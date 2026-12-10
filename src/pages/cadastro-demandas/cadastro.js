@@ -1,31 +1,100 @@
-document.addEventListener("DOMContentLoaded", async function () {
+function obterDataHojeISO() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoje.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
     const form = document.querySelector("#form-cadastro");
-    const requiredInputs = form.querySelectorAll("input, select");
+    if (!form) return;
 
-    // Carrega os selects do banco primeiro
-    await carregarProjetos();
-    await carregarResponsaveis();
-    await carregarCategorias();
+    const campoPrazo = form.querySelector("[name='prazo_final']");
+    const avisoData = document.getElementById("aviso-feriado");
 
+    if (!campoPrazo || !avisoData) {
+        console.error("Confira se existem o campo prazo_final e #aviso-feriado no HTML.");
+        return;
+    }
 
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault(); // Impede o envio padrão do formulário HTML
+    // Define o mínimo no seletor de data para hoje
+    campoPrazo.min = obterDataHojeISO();
+
+    const requiredInputs = form.querySelectorAll(
+        "input[name='titulo'], select[name='status'], select[name='categoria_id'], select[name='prioridade'], select[name='projeto_id'], input[name='prazo_final']"
+    );
+
+    await Promise.all([
+        carregarProjetos(),
+        carregarResponsaveis(),
+        carregarCategorias()
+    ]);
+
+    function exibirAvisoData(mensagem) {
+        avisoData.textContent = mensagem;
+        avisoData.hidden = !mensagem;
+        campoPrazo.style.borderColor = mensagem ? "#ff4d4d" : "";
+    }
+
+    async function verificarFeriado(dataISO) {
+        const [ano, mes, dia] = dataISO.split("-");
+        const dataBrasileira = `${dia}-${mes}-${ano}`;
+
+        const resposta = await fetch(`http://localhost:3000/feriados/${dataBrasileira}`);
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.mensagem || "Não foi possível verificar a data.");
+        }
+
+        return Boolean(resultado.feriado)
+            ? `Atenção: ${resultado.nome || "este dia"} é feriado. Escolha outra data.`
+            : "";
+    }
+
+    async function validarPrazo(dataISO) {
+        exibirAvisoData("");
+
+        if (!dataISO) return false;
+
+        const hojeISO = obterDataHojeISO();
+        if (dataISO < hojeISO) {
+            exibirAvisoData("O prazo não pode ser anterior à data de hoje.");
+            return false;
+        }
+
+        try {
+            const mensagemFeriado = await verificarFeriado(dataISO);
+            if (mensagemFeriado) {
+                exibirAvisoData(mensagemFeriado);
+                return false;
+            }
+            return true;
+        } catch (erro) {
+            console.error("Erro ao consultar feriado:", erro);
+            exibirAvisoData("Não foi possível verificar se a data é feriado. Tente novamente.");
+            return false;
+        }
+    }
+
+    campoPrazo.addEventListener("change", async () => {
+        await validarPrazo(campoPrazo.value);
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
         let formIsValid = true;
 
-        requiredInputs.forEach(input => {
-            const existingError = input.closest(".form-group").querySelector(".error-message");
-            if (existingError) {
-                existingError.remove();
-            }
+        requiredInputs.forEach((input) => {
+            const formGroup = input.closest(".form-group");
+            const existingError = formGroup?.querySelector(".error-message");
+            if (existingError) existingError.remove();
 
-            let isEmpty = false;
-            if (input.tagName === "SELECT") {
-                if (input.value === "" || input.value.includes("Selecione")) {
-                    isEmpty = true;
-                }
-            } else if (input.value.trim() === "") {
-                isEmpty = true;
-            }
+            const isEmpty = input.tagName === "SELECT"
+                ? !input.value
+                : input.value.trim() === "";
 
             if (isEmpty) {
                 formIsValid = false;
@@ -39,28 +108,28 @@ document.addEventListener("DOMContentLoaded", async function () {
                 errorSpan.style.display = "block";
                 errorSpan.textContent = "Por favor, preencha este campo.";
 
-                input.closest(".input-wrapper").after(errorSpan);
+                input.closest(".input-wrapper")?.after(errorSpan);
             } else {
                 input.style.borderColor = "";
             }
         });
 
-        // Se houver algum campo inválido, para por aqui
-        if (!formIsValid) {
-            return;
-        }
+        if (!formIsValid) return;
 
-        //Monta o objeto com os dados para enviar à API
+        const prazoValido = await validarPrazo(campoPrazo.value);
+        if (!prazoValido) return;
+
         const dadosDemanda = {
-            titulo: form.querySelector("[name='titulo']").value,
-            descricao: document.getElementById("cad-descricao").value,
+            titulo: form.querySelector("[name='titulo']").value.trim(),
+            descricao: document.getElementById("cad-descricao").value.trim(),
             status: form.querySelector("[name='status']").value,
             categoria_id: form.querySelector("[name='categoria_id']").value,
             responsavel_id: form.querySelector("[name='responsavel_id']").value || null,
             prioridade: form.querySelector("[name='prioridade']").value,
             projeto_id: form.querySelector("[name='projeto_id']").value,
-            prazo_final: form.querySelector("[name='prazo_final']").value,
-            criador_id: 1 // ID do usuário logado (pode vir do localStorage futuramente)
+            // Se o backend exigir DD-MM-YYYY no POST, troque para campoPrazo.value.split("-").reverse().join("-")
+            prazo_final: campoPrazo.value,
+            criador_id: 1
         };
 
         try {
@@ -72,45 +141,46 @@ document.addEventListener("DOMContentLoaded", async function () {
                 body: JSON.stringify(dadosDemanda)
             });
 
+            const resultado = await resposta.json().catch(() => ({}));
+
             if (!resposta.ok) {
-                throw new Error("Erro ao salvar demanda.");
+                throw new Error(resultado.mensagem || "Erro ao salvar demanda.");
             }
 
-            alert("Demanda cadastrada com sucesso!");
             window.location.href = "../listagem/listagem.html";
-
         } catch (erro) {
-            console.error("Erro:", erro);
-            alert("Não foi possível salvar a demanda. Verifique o console.");
+            console.error("Erro ao salvar demanda:", erro);
+            exibirAvisoData(erro.message || "Não foi possível salvar a demanda.");
         }
     });
 
-    // Remove o aviso vermelho ao digitar (input) ou selecionar (change)
-    requiredInputs.forEach(input => {
-        ["input", "change"].forEach(evento => {
+    requiredInputs.forEach((input) => {
+        ["input", "change"].forEach((evento) => {
             input.addEventListener(evento, function () {
                 this.style.borderColor = "";
-                const errorMsg = this.closest(".form-group").querySelector(".error-message");
-                if (errorMsg) errorMsg.remove();
+                const erro = this.closest(".form-group")?.querySelector(".error-message");
+                if (erro) erro.remove();
             });
         });
     });
 });
 
-// Função para buscar e preencher o select de Projetos
 async function carregarProjetos() {
     try {
         const resposta = await fetch("http://localhost:3000/projetos");
+        if (!resposta.ok) throw new Error("Erro ao buscar projetos.");
+
         const projetos = await resposta.json();
+        const select = document.querySelector("[name='projeto_id']");
+        if (!select) return;
 
-        const selectProjeto = document.querySelector("[name='projeto_id']");
-        selectProjeto.innerHTML = `<option value="" disabled selected>Selecione o projeto</option>`;
+        select.innerHTML = `<option value="" disabled selected>Selecione o projeto</option>`;
 
-        projetos.forEach(projeto => {
+        projetos.forEach((projeto) => {
             const option = document.createElement("option");
-            option.value = projeto.id;
+            option.value = projeto.id ?? projeto.id_projeto;
             option.textContent = projeto.nome;
-            selectProjeto.appendChild(option);
+            select.appendChild(option);
         });
     } catch (erro) {
         console.error("Erro ao carregar projetos:", erro);
@@ -120,40 +190,41 @@ async function carregarProjetos() {
 async function carregarResponsaveis() {
     try {
         const resposta = await fetch("http://localhost:3000/usuarios");
+        if (!resposta.ok) throw new Error("Erro ao buscar usuários.");
+
         const usuarios = await resposta.json();
-        
-        console.log("DADOS QUE CHEGARAM DO USUARIO:", usuarios); // <-- OLHE ISSO NO CONSOLE DO NAVEGADOR
+        const select = document.querySelector("[name='responsavel_id']");
+        if (!select) return;
 
-        const selectResponsavel = document.querySelector("[name='responsavel_id']");
-        selectResponsavel.innerHTML = `<option value="" disabled selected>Selecione o responsável</option>`;
+        select.innerHTML = `<option value="" disabled selected>Selecione o responsável</option>`;
 
-        usuarios.forEach(usuario => {
+        usuarios.forEach((usuario) => {
             const option = document.createElement("option");
-            // ATENÇÃO AQUI: veja se no console aparece 'id' ou 'ID', 'nome' ou 'NOME'
-            option.value = usuario.id_usuario; 
-            option.textContent = usuario.nome || usuario.NOME;
-            selectResponsavel.appendChild(option);
+            option.value = usuario.id_usuario ?? usuario.id;
+            option.textContent = usuario.nome ?? usuario.NOME;
+            select.appendChild(option);
         });
     } catch (erro) {
         console.error("Erro ao carregar responsáveis:", erro);
     }
-
 }
 
-// Função para carregar Categorias (Tipos)
 async function carregarCategorias() {
     try {
         const resposta = await fetch("http://localhost:3000/categorias");
+        if (!resposta.ok) throw new Error("Erro ao buscar categorias.");
+
         const categorias = await resposta.json();
+        const select = document.querySelector("[name='categoria_id']");
+        if (!select) return;
 
-        const selectCategoria = document.querySelector("[name='categoria_id']");
-        selectCategoria.innerHTML = `<option value="" disabled selected>Selecione o tipo</option>`;
+        select.innerHTML = `<option value="" disabled selected>Selecione o tipo</option>`;
 
-        categorias.forEach(cat => {
+        categorias.forEach((categoria) => {
             const option = document.createElement("option");
-            option.value = cat.id;
-            option.textContent = cat.nome;
-            selectCategoria.appendChild(option);
+            option.value = categoria.id ?? categoria.id_categoria;
+            option.textContent = categoria.nome;
+            select.appendChild(option);
         });
     } catch (erro) {
         console.error("Erro ao carregar categorias:", erro);

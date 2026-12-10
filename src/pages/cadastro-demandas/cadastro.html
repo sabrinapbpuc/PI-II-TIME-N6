@@ -5,11 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nova Demanda</title>
-    <!-- Ligação ao arquivo CSS externo -->
     <link rel="stylesheet" href="cadastro.css">
-    <!-- FontAwesome para os ícones de seta e calendário -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="cadastro.js"></script>
+    <script src="cadastro.js" defer></script>
 </head>
 
 <body>
@@ -21,18 +19,18 @@
             <div class="form-grid">
                 <!-- Título -->
                 <div class="form-group">
-                    <label>Título:</label>
+                    <label for="cad-titulo">Título:</label>
                     <div class="input-wrapper">
-                        <input type="text" name="titulo" class="form-control"
+                        <input type="text" id="cad-titulo" name="titulo" class="form-control"
                             placeholder="Digite aqui o nome da demanda">
                     </div>
                 </div>
 
                 <!-- Status -->
                 <div class="form-group">
-                    <label>Status:</label>
+                    <label for="cad-status">Status:</label>
                     <div class="input-wrapper">
-                        <select name="status" class="form-control">
+                        <select id="cad-status" name="status" class="form-control">
                             <option value="" disabled selected>Selecione o status</option>
                             <option value="Aberta">Aberta</option>
                             <option value="Em Andamento">Em Andamento</option>
@@ -44,33 +42,33 @@
                     </div>
                 </div>
 
-                <!-- Tipo: -->
+                <!-- Tipo -->
                 <div class="form-group">
-                    <label>Tipo:</label>
+                    <label for="cad-categoria">Tipo:</label>
                     <div class="input-wrapper">
-                        <select name="categoria_id" class="form-control">
+                        <select id="cad-categoria" name="categoria_id" class="form-control">
                             <option value="" disabled selected>Selecione o tipo</option>
                         </select>
                         <i class="fa-solid fa-chevron-down"></i>
                     </div>
                 </div>
 
-                <!-- Responsável: -->
+                <!-- Responsável -->
                 <div class="form-group">
-                    <label>Responsável:</label>
+                    <label for="cad-responsavel">Responsável:</label>
                     <div class="input-wrapper">
-                        <select name="responsavel_id" class="form-control">
+                        <select id="cad-responsavel" name="responsavel_id" class="form-control">
                             <option value="" disabled selected>Selecione o responsável</option>
                         </select>
                         <i class="fa-solid fa-chevron-down"></i>
                     </div>
                 </div>
 
-                <!-- Prioridade:-->
+                <!-- Prioridade -->
                 <div class="form-group">
-                    <label>Prioridade:</label>
+                    <label for="cad-prioridade">Prioridade:</label>
                     <div class="input-wrapper">
-                        <select name="prioridade" class="form-control">
+                        <select id="cad-prioridade" name="prioridade" class="form-control">
                             <option value="" disabled selected>Selecione a prioridade</option>
                             <option value="Baixa">Baixa</option>
                             <option value="Média">Média</option>
@@ -81,35 +79,36 @@
                     </div>
                 </div>
 
-                <!-- Coluna Direita - Linha 3 -->
+                <!-- Projeto -->
                 <div class="form-group">
-                    <label>Projeto:</label>
+                    <label for="cad-projeto">Projeto:</label>
                     <div class="input-wrapper">
-                        <select name="projeto_id" class="form-control">
+                        <select id="cad-projeto" name="projeto_id" class="form-control">
                             <option value="" disabled selected>Selecione o projeto</option>
                         </select>
                         <i class="fa-solid fa-chevron-down"></i>
                     </div>
                 </div>
 
-                <!-- Coluna Esquerda - Linha 4 -->
+                <!-- Prazo -->
                 <div class="form-group">
-                    <label>Prazo:</label>
+                    <label for="prazo_final">Prazo:</label>
                     <div class="input-wrapper">
-                        <input type="date" name="prazo_final" class="form-control" placeholder="**/**/**">
+                        <input type="date" id="prazo_final" name="prazo_final" class="form-control">
                     </div>
+                    <p id="aviso-feriado" role="alert" style="color: #ff4d4d; font-size: 12px; margin-top: 4px;" hidden></p>
                 </div>
 
-                <!-- Campo de Descrição -->
+                <!-- Descrição -->
                 <div class="form-group descricao-completa" style="grid-column: span 2;">
-                    <label>Descrição:</label>
+                    <label for="cad-descricao">Descrição:</label>
                     <div class="input-wrapper">
-                        <textarea style="resize: none;"  id="cad-descricao" name="descricao" class="form-control" rows="4"
+                        <textarea style="resize: none;" id="cad-descricao" name="descricao" class="form-control" rows="4"
                             placeholder="Descreva os detalhes da demanda..."></textarea>
                     </div>
                 </div>
 
-                <!-- Coluna Direita - Linha 4 (Botão Salvar) -->
+                <!-- Botão Salvar -->
                 <div class="form-group btn-container">
                     <button type="submit" class="btn-save">Salvar</button>
                 </div>

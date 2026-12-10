@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc",
     "start": "npx tsc-watch --onSuccess \"node ./lib/index.js\"",
-    "gerar:hash": "npm run build && node lib/gerar-hash.js",
+   "gerar:hash": "npm run build && node ./lib/gerar-hash.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

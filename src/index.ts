@@ -25,6 +25,12 @@ type UsuarioSessao = {
     cargo: string;
 };
 
+interface FeriadoBrasilApi {
+    date: string; // "YYYY-MM-DD"
+    name: string;
+    type: string;
+}
+
 
 
 //  atenticação por cookie
@@ -79,6 +85,13 @@ for (const pasta of ["js", "icons"]) {
 // ===== Login é público; tudo abaixo exige sessão =====
 app.post("/login", autenticar);
 app.use(exigirLogin);
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.session?.usuario) {
+        (req as any).usuario = req.session.usuario as UsuarioSessao;
+    }
+    next();
+});
 
 app.get("/sessao", (req, res) => res.json(req.session.usuario));
 
@@ -1343,6 +1356,43 @@ app.get('/categorias', async (req: Request, res: Response) => {
 
     } finally {
         if (conn) await conn.close();
+    }
+});
+
+app.get("/feriados/:data", async (req: Request, res: Response) => {
+    try {
+        const dataParam = Array.isArray(req.params.data)
+            ? req.params.data[0]
+            : req.params.data;
+
+        if (!dataParam) {
+            return res.status(400).json({ mensagem: "Data inválida. Use DD-MM-YYYY." });
+        }
+
+        const partes = dataParam.split("-");
+
+        if (partes.length !== 3) {
+            return res.status(400).json({ mensagem: "Data inválida. Use DD-MM-YYYY." });
+        }
+
+        const [dia, mes, ano] = partes;
+        const dataISO = `${ano}-${mes}-${dia}`;
+
+        const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`);
+        if (!resposta.ok) {
+            return res.status(502).json({ mensagem: "Falha ao consultar API de feriados." });
+        }
+
+        const feriados: FeriadoBrasilApi[] = await resposta.json();
+        const encontrado = feriados.find((f) => f.date === dataISO);
+
+        return res.status(200).json({
+            feriado: Boolean(encontrado),
+            nome: encontrado ? encontrado.name : null,
+        });
+    } catch (erro) {
+        console.error("Erro na rota /feriados:", erro);
+        return res.status(500).json({ mensagem: "Erro interno ao verificar feriado." });
     }
 });
 
