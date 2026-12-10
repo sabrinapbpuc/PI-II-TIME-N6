@@ -5,10 +5,12 @@ Descrição: Carrega os indicadores do dashboard (cards de status, gráfico de p
 contagem por tipo, demandas críticas e prazos próximos) e controla o menu lateral.
  */
 
+// Calcula a largura das barras de prioridade com base em um teto visual de 50 itens.
 function atualizarBarrasPrioridade(listaDemandas) {
     const valorMaximoGrafico = 50;
     const demandasSeguras = Array.isArray(listaDemandas) ? listaDemandas : [];
 
+    // Remove acentos e deixa minúsculo para comparar prioridades sem erro de grafia.
     const normalizar = (texto) =>
         String(texto || "")
             .toLowerCase()
@@ -33,6 +35,7 @@ function atualizarBarrasPrioridade(listaDemandas) {
     if (barraCritica) barraCritica.style.width = `${calcularLargura(criticaCount)}%`;
 }
 
+// Conta as demandas por categoria/tipo e preenche os contadores na tela.
 function atualizarTipos(listaDemandas) {
     const demandasSeguras = Array.isArray(listaDemandas) ? listaDemandas : [];
 
@@ -41,12 +44,14 @@ function atualizarTipos(listaDemandas) {
     const totalMelhoria = demandasSeguras.filter(d => d.tipoDemanda === "Melhoria").length;
     const totalDocumento = demandasSeguras.filter(d => d.tipoDemanda === "Documento").length;
 
+    // Atualiza os elementos de contagem de cada tipo na interface.
     document.getElementById("countTarefa").innerText = totalTarefa;
     document.getElementById("countDefeito").innerText = totalDefeito;
     document.getElementById("countMelhoria").innerText = totalMelhoria;
     document.getElementById("countDocumento").innerText = totalDocumento;
 }
 
+// Renderiza a lista de demandas críticas com link para a tela de detalhes.
 function atualizarCriticas(criticas) {
     const containerCriticas = document.getElementById("listaCriticas");
     if (!containerCriticas) return;
@@ -65,6 +70,7 @@ function atualizarCriticas(criticas) {
     }
 }
 
+// Renderiza as demandas com prazo próximo formatando a data para DD/MM.
 function atualizarPrazos(prazosProximos) {
     const containerPrazos = document.getElementById("listaPrazos");
     if (!containerPrazos) return;
@@ -95,6 +101,7 @@ function atualizarPrazos(prazosProximos) {
     }
 }
 
+// Busca os dados consolidados e a lista de demandas para montar todo o dashboard.
 async function carregarDashboard() {
     try {
         const [dados, demandas] = await Promise.all([
@@ -102,6 +109,7 @@ async function carregarDashboard() {
             listarDemandasApi()
         ]);
 
+        // Preenche os cards principais de quantidade por status.
         document.getElementById("totalDemandas").innerText = dados.total ?? 0;
         document.getElementById("totalAbertas").innerText = dados.abertas ?? 0;
         document.getElementById("totalEmAndamento").innerText = dados.emAndamento ?? 0;
@@ -118,6 +126,7 @@ async function carregarDashboard() {
     }
 }
 
+// Inicializa o carregamento da tela e os eventos de abrir/fechar o menu lateral.
 window.addEventListener("DOMContentLoaded", () => {
     carregarDashboard();
 
@@ -125,6 +134,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("menu-overlay");
 
+    // Alterna classes visuais para exibir ou ocultar o menu no mobile/desktop.
     function toggleMenu() {
         menuBtn?.classList.toggle("active");
         sidebar?.classList.toggle("open");

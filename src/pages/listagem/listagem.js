@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Busca somente as demandas do projeto selecionado.
     try {
-       const resposta = await fetch("http://localhost:3000/demandas");
+       const resposta = await fetch(`http://localhost:3000/demandas?projetoId=${encodeURIComponent(projetoId)}`, { credentials: "include" });
 
         if (!resposta.ok) {
             throw new Error("Não foi possível carregar as demandas.");

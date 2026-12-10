@@ -73,7 +73,7 @@ function selecionarProjeto(projeto) {
     localStorage.setItem("projetoSelecionado", projeto.id);
     localStorage.setItem("nomeProjeto", projeto.nome);
 
-    window.location.href = "../Dashboard/index.html";
+    window.location.href = "../listagem/listagem.html";
 }
 
 carregarProjetos();

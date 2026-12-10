@@ -171,6 +171,8 @@ app.get("/demandas", async (req: Request, res: Response) => {
     const usuario = (req as any).usuario;
     const ehMembro = usuario.cargo === "Membro da Equipe" ? 1 : 0;
     const status = String(req.query.status ?? "");
+    const projetoIdParam = Number(req.query.projetoId);
+    const temProjetoId = Number.isInteger(projetoIdParam) && projetoIdParam > 0;
 
     let conn;
 
@@ -220,6 +222,12 @@ app.get("/demandas", async (req: Request, res: Response) => {
             `);
         }
 
+        // Filtra pelo projeto selecionado quando um ID numérico válido é enviado.
+        if (temProjetoId) {
+            condicoes.push("d.projeto_id = :projetoId");
+            binds.projetoId = projetoIdParam;
+        }
+
         // Aplica o filtro de status, caso tenha sido informado.
         if (status) {
             condicoes.push("d.status = :status");
@@ -252,6 +260,7 @@ app.get("/demandas", async (req: Request, res: Response) => {
     }
 });
 
+// Busca os totais, demandas críticas e prazos próximos do dashboard de acordo com o cargo de quem está logado.
 app.get('/demandas/dashboard', async (req: Request, res: Response) => {
 
     const usuario = (req as any).usuario;
@@ -261,13 +270,14 @@ app.get('/demandas/dashboard', async (req: Request, res: Response) => {
     try {
         conn = await getConn();
 
+        // Flags usadas nos filtros SQL para diferenciar acesso global, por projeto e por responsável.
         const binds = {
             ehAdmin: usuario.cargo === "Administrador" ? 1 : 0,
             ehMembro: usuario.cargo === "Membro da Equipe" ? 1 : 0,
             usuarioId: usuario.id_usuario
         };
 
-        // Busca as demandas que o usuário pode visualizar.
+        // Busca apenas as demandas visíveis para o usuário autenticado.
         const sqlGeral = `
             SELECT
                 d.status AS "status",
@@ -297,8 +307,11 @@ app.get('/demandas/dashboard', async (req: Request, res: Response) => {
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
+        // Garante que "demandas" seja sempre um array, mesmo se a consulta voltar vazia
+        //pois se ela não se tranformasse em array o javascript estouraria um erro na hora do lenght
         const demandas: any[] = resultadoGeral.rows || [];
 
+        // Agrega os contadores usados nos cards de status do dashboard.
         const total = demandas.length;
         const abertas = demandas.filter(d => d.status === "Aberta").length;
         const emAndamento = demandas.filter(d => d.status === "Em Andamento").length;
@@ -306,7 +319,7 @@ app.get('/demandas/dashboard', async (req: Request, res: Response) => {
         const concluidas = demandas.filter(d => d.status === "Concluída").length;
         const canceladas = demandas.filter(d => d.status === "Cancelada").length;
 
-        // Busca demandas críticas.
+        // Busca demandas críticas ativas dentro do escopo de acesso do usuário.
         const sqlCriticas = `
             SELECT
                 d.id_demanda AS "id",
@@ -338,7 +351,7 @@ app.get('/demandas/dashboard', async (req: Request, res: Response) => {
 
         const criticas = resCriticas.rows || [];
 
-        // Busca demandas próximas do prazo.
+        // Busca demandas ativas com prazo final entre hoje e os próximos 5 dias.
         const sqlPrazos = `
             SELECT
                 d.id_demanda AS "id",
@@ -391,6 +404,7 @@ app.get('/demandas/dashboard', async (req: Request, res: Response) => {
         });
 
     } finally {
+        // Garante que a conexão do pool seja devolvida mesmo se ocorrer erro.
         if (conn) await conn.close();
     }
 });
