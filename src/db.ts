@@ -17,6 +17,15 @@ export async function initPool(): Promise<void> {
       "Variáveis ORACLE_USER e ORACLE_PASSWORD não encontradas. Verifique o arquivo .env na raiz do projeto."
     );
   }
+/**
+ * STRING DE CONEXÃO (HOST:PORTA/SERVIÇO)
+ * -----------------------------------------
+ * O Oracle identifica cada banco pelo SERVICE_NAME (ou SID).
+ * Exemplo: localhost:1521/XEPDB1
+ * 
+ * Essa string é usada pelo driver para estabelecer a conexão.
+ */
+const connectString = `(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${ORACLE_HOST})(PORT=${ORACLE_PORT}))(CONNECT_DATA=(SID=${ORACLE_SERVICE})))`;
 
   const host = ORACLE_HOST ?? "localhost";
   const port = ORACLE_PORT ?? "1521";

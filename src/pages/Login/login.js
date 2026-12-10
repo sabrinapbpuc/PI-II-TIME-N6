@@ -54,7 +54,7 @@ form.addEventListener("submit", async (evento) => {
 
         localStorage.setItem(
             "usuarioLogado",
-            JSON.stringify(dados.usuario)
+            JSON.stringify(dados)
         );
 
         window.location.href = "../projetos/projetos.html";

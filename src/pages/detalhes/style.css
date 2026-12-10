@@ -234,6 +234,19 @@ header p {
     gap: 20px;
 }
 
+#comentario_id {
+    width: 100%;
+    min-height: 80px;
+    box-sizing: border-box;
+    padding: 10px;
+    resize: none;
+    overflow-y: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: inherit;
+}
+
 .comentario{
     border: 1px solid #E2E8F0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -252,6 +265,12 @@ header p {
     color: #2E3D4F;
     font-size: 16px;
     margin: 0;
+}
+
+.comentario p {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
 }
 
 .caixa-comentario{

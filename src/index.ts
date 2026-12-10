@@ -536,6 +536,79 @@ app.get('/demandas/:id/historico', async (req: Request, res: Response) => {
 
 
 
+// Busca todos os comentários de uma demanda.
+app.get('/demandas/:id/comentarios', async (req: Request, res: Response) => {
+
+    const usuario = (req as any).usuario;
+    const id = Number(req.params.id);
+
+    let conn;
+
+    try {
+        conn = await getConn();
+
+        // Verifica se o usuário possui acesso à demanda.
+        const acesso = await conn.execute(
+            `SELECT 1
+             FROM DEMANDA d
+             WHERE d.id_demanda = :id
+             AND (
+                 :ehAdmin = 1
+                 OR EXISTS (
+                     SELECT 1
+                     FROM USUARIO_PROJETO up
+                     WHERE up.projeto_id = d.projeto_id
+                     AND up.usuario_id = :usuarioId
+                 )
+                 OR (
+                     :ehMembro = 1
+                     AND d.responsavel_id = :usuarioId
+                 )
+             )`,
+            {
+                id,
+                usuarioId: usuario.id_usuario,
+                ehAdmin: usuario.cargo === "Administrador" ? 1 : 0,
+                ehMembro: usuario.cargo === "Membro da Equipe" ? 1 : 0
+            }
+        );
+
+        if (!acesso.rows || acesso.rows.length === 0) {
+            return res.status(404).json({
+                mensagem: "Demanda não encontrada ou você não tem acesso."
+            });
+        }
+
+        // Consulta todos os comentários e seus respectivos autores.
+        const resultado = await conn.execute(
+            `SELECT
+                c.id_comentario AS "id_comentario",
+                c.conteudo AS "conteudo",
+                TO_CHAR(c.data_comentario, 'DD/MM/YYYY HH24:MI') AS "data_comentario",
+                u.nome AS "usuario_nome"
+             FROM COMENTARIO c
+             INNER JOIN USUARIO u
+                ON c.usuario_id = u.id_usuario
+             WHERE c.demanda_id = :id
+             ORDER BY c.data_comentario ASC, c.id_comentario ASC`,
+            { id },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        return res.status(200).json(resultado.rows);
+
+    } catch (erro) {
+        console.error("Erro ao buscar comentários:", erro);
+
+        return res.status(500).json({
+            mensagem: "Erro ao buscar comentários."
+        });
+
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
 
 // Cadastra um comentário em uma demanda.
 app.post('/demandas/:id/comentarios', async (req: Request, res: Response) => {

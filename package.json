@@ -4,7 +4,9 @@
   "description": "| Nome dos integrantes |\r | :---: |\r | 'Higor Tricarico Fachini' |\r | 'Natã Ribeiro Carvalho' |\r | 'Sabrina Porfilia Barbosa' |           \r | 'Gabriela Natsumi Kawaguchi' |",
   "main": "index.js",
   "scripts": {
+    "build": "tsc",
     "start": "npx tsc-watch --onSuccess \"node ./lib/index.js\"",
+    "gerar:hash": "npm run build && node lib/gerar-hash.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -31,7 +33,7 @@
   },
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.13",
-    "@types/bcryptjs": "^3.0.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.5",

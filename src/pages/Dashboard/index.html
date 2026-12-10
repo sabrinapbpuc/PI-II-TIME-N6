@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
     <link rel="stylesheet" href="./css/style.css">
-    <script src="../../js/api.js"></script>
-    <script src="./dashboard.js"></script>
+    <script src="../../js/api.js" defer></script>
+    <script src="./dashboard.js" defer></script>
 </head>
 
 <body>
@@ -15,15 +15,16 @@
     <header>
         <div class="items-header">
             <div class="nav-items">
-                <a href="../listagem/listagem.html">
-                    <button class="menu-hamburguer">
-                        <img src="/icons/menu-hamburguer.svg" alt="">
-                    </button>
-                </a>
+                <button type="button" class="menu-hamburguer" aria-label="Abrir ou fechar menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <h1>Dashboard</h1>
             </div>
+
             <div class="items-perfil">
-                <button class="perfil-button">
+                <button type="button" class="perfil-button">
                     <img src="/icons/Chevron_Down.svg" alt="">
                 </button>
                 <img src="https://i.pravatar.cc/150" alt="Foto de Perfil" class="foto-perfil">
@@ -31,6 +32,18 @@
         </div>
     </header>
     <hr class="linha-topo">
+
+    <div class="overlay" id="menu-overlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">Painel</div>
+        <ul class="nav-menu">
+            <li><a href="../projetos/projetos.html">Página Inicial</a></li>
+            <li><a href="../Dashboard/index.html">Dashboard</a></li>
+            <li><a href="../listagem/listagem.html">Listagem de Demandas</a></li>
+            <li><a href="../Login/index.html" class="menu-sair">Sair</a></li>
+        </ul>
+    </nav>
 
     <div class="cards">
 
@@ -183,9 +196,14 @@
             </div>
         </div>
 
+
     </div>
     </div>
 
+
+
 </body>
+
+
 
 </html>
